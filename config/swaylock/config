@@ -1,0 +1,23 @@
+# Material Design 1 default swaylock configuration (stock swaylock compatible)
+image=__HOME__/.local/share/wallpapers/material1-lock.png
+scaling=fill
+color=283593
+show-failed-attempts
+indicator-radius=96
+indicator-thickness=10
+inside-color=3F51B5CC
+inside-ver-color=009688CC
+inside-wrong-color=D32F2FCC
+inside-clear-color=FFA000CC
+ring-color=C5CAE9
+ring-ver-color=00BCD4
+ring-wrong-color=F44336
+ring-clear-color=FFEB3B
+key-hl-color=FF4081
+bs-hl-color=FFC107
+separator-color=00000000
+line-color=00000000
+text-color=FFFFFF
+text-ver-color=FFFFFF
+text-wrong-color=FFFFFF
+text-clear-color=212121

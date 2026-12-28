@@ -1,0 +1,82 @@
+* {
+  font-family: "Roboto", "Noto Sans", sans-serif;
+  font-size: 16px;
+  border: none;
+  min-height: 0;
+}
+
+window#waybar {
+  background-color: #212121;
+  color: #FFFFFF;
+  border-top: 1px solid #121212;
+}
+
+#custom-nav-back,
+#custom-nav-home,
+#custom-nav-overview {
+  padding: 0 26px;
+  margin: 4px 6px;
+  color: #E0E0E0;
+  border-radius: 999px;
+  font-size: 18px;
+  transition: background-color 180ms cubic-bezier(0.4, 0.0, 0.2, 1.0), color 180ms cubic-bezier(0.4, 0.0, 0.2, 1.0);
+}
+
+#custom-nav-back:hover,
+#custom-nav-home:hover,
+#custom-nav-overview:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+#custom-nav-back:active,
+#custom-nav-home:active,
+#custom-nav-overview:active {
+  background-color: rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+}
+
+#taskbar {
+  margin-left: 8px;
+}
+
+#taskbar button {
+  padding: 4px 10px;
+  margin: 4px 3px;
+  border-radius: 2px;
+  background-color: transparent;
+  transition: background-color 180ms cubic-bezier(0.4, 0.0, 0.2, 1.0);
+}
+
+#taskbar button.active {
+  background-color: rgba(63, 81, 181, 0.45);
+  border-bottom: 2px solid #FF4081;
+}
+
+#taskbar button:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+#custom-fab-drawer {
+  background-color: #FF4081;
+  color: #FFFFFF;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  margin: 6px 14px 6px 6px;
+  border-radius: 18px;
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.20), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);
+  transition: background-color 200ms cubic-bezier(0.4, 0.0, 0.2, 1.0), box-shadow 200ms cubic-bezier(0.4, 0.0, 0.2, 1.0);
+}
+
+#custom-fab-drawer:hover {
+  background-color: #F50057;
+  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.20), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12);
+}
+
+#custom-fab-drawer:active {
+  background-color: #C51162;
+  box-shadow: 0 7px 8px -4px rgba(0, 0, 0, 0.20), 0 12px 17px 2px rgba(0, 0, 0, 0.14), 0 5px 22px 4px rgba(0, 0, 0, 0.12);
+}

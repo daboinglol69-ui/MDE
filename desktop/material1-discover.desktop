@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Discover
+Comment=Material Design 1 Software Center
+Exec=python3 __HOME__/.local/share/material1-apps/material1-discover.py
+Icon=__HOME__/.local/share/icons/material1/mde-discover.svg
+Terminal=false
+Type=Application
+NoDisplay=false
+Hidden=false
+StartupWMClass=material1-discover
+Categories=System;PackageManager;

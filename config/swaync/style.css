@@ -1,0 +1,198 @@
+* {
+  font-family: "Roboto", "Noto Sans", sans-serif;
+  font-size: 13px;
+}
+
+.floating-notifications,
+.floating-notifications.background {
+  background: transparent;
+}
+
+.control-center {
+  background-color: #EEEEEE;
+  color: #212121;
+  border-radius: 2px;
+  border: 1px solid #BDBDBD;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  padding: 10px;
+}
+
+.control-center-list {
+  background: transparent;
+}
+
+.control-center-list-placeholder {
+  color: #757575;
+}
+
+.widget-title {
+  background-color: #3F51B5;
+  color: #FFFFFF;
+  padding: 12px 14px;
+  margin: -10px -10px 10px -10px;
+  font-weight: 500;
+}
+
+.widget-title > button {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  color: #FFFFFF;
+  font-weight: 700;
+  border-radius: 2px;
+  padding: 4px 8px;
+  transition: background-color 180ms cubic-bezier(0.4, 0.0, 0.2, 1.0);
+}
+
+.widget-title > button:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.widget-dnd,
+.widget-volume,
+.widget-backlight,
+.widget-buttons-grid {
+  background-color: #FFFFFF;
+  color: #212121;
+  border-radius: 2px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+}
+
+
+.widget-dnd > label,
+.widget-dnd label,
+.widget-volume > label,
+.widget-volume label,
+.widget-backlight > label,
+.widget-backlight label {
+  color: #212121;
+  font-weight: 500;
+}
+
+.widget-dnd > switch slider {
+  background-color: #FFFFFF;
+}
+
+.widget-dnd > switch {
+  background: #BDBDBD;
+  border-radius: 12px;
+  transition: background-color 180ms cubic-bezier(0.4, 0.0, 0.2, 1.0);
+}
+
+.widget-dnd > switch:checked {
+  background: #3F51B5;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button {
+  background-color: #E8EAF6;
+  background-image: none;
+  border: none;
+  color: #3F51B5;
+  border-radius: 2px;
+  padding: 8px 12px;
+  font-weight: 500;
+  transition: background-color 160ms cubic-bezier(0.4, 0.0, 0.2, 1.0);
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+  background-color: #C5CAE9;
+}
+
+/* Light Material Design 1 notification cards (override SwayNC dark inner defaults) */
+.notification-row {
+  outline: none;
+  background: transparent;
+}
+
+.notification-row .notification-background {
+  background: transparent;
+  padding: 4px 6px;
+}
+
+.notification-row .notification-background .notification {
+  background-color: #FFFFFF;
+  color: #212121;
+  border-radius: 4px;
+  border: 1px solid #E0E0E0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  padding: 0;
+}
+
+.notification-row .notification-background .notification.critical {
+  border-left: 4px solid #F44336;
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+  background-color: #FFFFFF;
+  background-image: none;
+  color: #212121;
+  border-radius: 4px;
+  padding: 10px 12px;
+  margin: 0;
+}
+
+.notification-row .notification-background .notification .notification-default-action:hover {
+  background-color: #F5F5F5;
+}
+
+.notification-row .notification-background .notification .notification-content {
+  background: transparent;
+  color: #212121;
+}
+
+.notification-row .notification-background .notification .summary {
+  color: #212121;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.notification-row .notification-background .notification .time {
+  color: #757575;
+  font-size: 11px;
+}
+
+.notification-row .notification-background .notification .body {
+  color: #424242;
+  font-size: 12px;
+}
+
+.notification-row .notification-background .notification .notification-action,
+.notification-row .notification-background .notification .notification-alt-actions button {
+  background-color: #E8EAF6;
+  background-image: none;
+  color: #3F51B5;
+  border: none;
+  border-top: 1px solid #E0E0E0;
+  border-radius: 0 0 4px 4px;
+  padding: 6px 10px;
+  font-weight: 500;
+  transition: background-color 160ms cubic-bezier(0.4, 0.0, 0.2, 1.0);
+}
+
+.notification-row .notification-background .notification .notification-action:hover {
+  background-color: #C5CAE9;
+}
+
+.notification-row .notification-background .close-button {
+  background-color: #EEEEEE;
+  background-image: none;
+  color: #424242;
+  border: none;
+  border-radius: 12px;
+  min-width: 22px;
+  min-height: 22px;
+  margin: 6px;
+  padding: 0;
+  transition: background-color 160ms cubic-bezier(0.4, 0.0, 0.2, 1.0), color 160ms cubic-bezier(0.4, 0.0, 0.2, 1.0);
+}
+
+.notification-row .notification-background .close-button:hover {
+  background-color: #F44336;
+  color: #FFFFFF;
+}
+
+.notification-group {
+  background: transparent;
+}

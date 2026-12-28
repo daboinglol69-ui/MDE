@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=MDE Setup
+GenericName=Post-Installer
+Comment=Choose daily apps and disable unused background processes
+Exec=python3 __HOME__/.local/share/material1-apps/material1-postinstall.py
+Icon=__HOME__/.local/share/icons/material1/mde-setup.svg
+Terminal=false
+Categories=Settings;System;Utility;
+StartupWMClass=material1-postinstall

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Material DE (MDE)
+Comment=Android 7 Nougat-inspired Material Design 1 Wayland desktop session
+Exec=labwc
+TryExec=labwc
+Type=Application
+DesktopNames=MDE;labwc;wlroots

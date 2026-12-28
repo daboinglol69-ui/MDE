@@ -1,0 +1,82 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 28,
+  "spacing": 8,
+  "modules-left": [
+    "custom/shade",
+    "wlr/window"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "network",
+    "bluetooth",
+    "pulseaudio",
+    "battery",
+    "custom/screenshot",
+    "custom/quicksettings"
+  ],
+  "custom/shade": {
+    "format": "▾",
+    "tooltip": "Notifications & Quick Settings",
+    "on-click": "swaync-client -t -sw"
+  },
+  "wlr/window": {
+    "max-length": 42,
+    "separate-outputs": true
+  },
+  "clock": {
+    "format": "{:%a, %b %d   %I:%M %p}",
+    "tooltip-format": "<big>{:%Y %B}</big>\n<tt>{calendar}</tt>"
+  },
+  "network": {
+    "format-wifi": "󰤨  {essid}",
+    "format-ethernet": "󰈀  Wired",
+    "format-disconnected": "󰤭  Offline",
+    "on-click": "swaync-client -t -sw"
+  },
+  "bluetooth": {
+    "format": "󰂯",
+    "format-connected": "󰂱 {device_alias}",
+    "format-disabled": "󰂲",
+    "on-click": "swaync-client -t -sw"
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "󰖁 Muted",
+    "format-icons": {
+      "default": [
+        "󰕿",
+        "󰖀",
+        "󰕾"
+      ]
+    },
+    "on-click": "swaync-client -t -sw",
+    "max-volume": 100,
+    "scroll-step": 2
+  },
+  "battery": {
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-icons": [
+      "󰁺",
+      "󰁼",
+      "󰁾",
+      "󰂀",
+      "󰁹"
+    ]
+  },
+  "custom/quicksettings": {
+    "format": "⚙",
+    "tooltip": "Quick Settings",
+    "on-click": "swaync-client -t -sw"
+  },
+  "custom/screenshot": {
+    "format": "󰄀",
+    "tooltip": "Screenshot (Left-click: Full, Right-click: Region)",
+    "on-click": "sh -c 'python3 \"$HOME/.local/share/material1-apps/material1-screenshot.py\"'",
+    "on-click-right": "sh -c 'python3 \"$HOME/.local/share/material1-apps/material1-screenshot.py\" --region'"
+  }
+}

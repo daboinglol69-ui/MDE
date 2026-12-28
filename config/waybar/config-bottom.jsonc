@@ -1,0 +1,35 @@
+{
+  "layer": "top",
+  "position": "bottom",
+  "height": 48,
+  "spacing": 6,
+  "modules-left": [],
+  "modules-center": [
+    "custom/nav-back",
+    "custom/nav-home",
+    "custom/nav-overview"
+  ],
+  "modules-right": [
+    "custom/fab-drawer"
+  ],
+  "custom/nav-back": {
+    "format": "◁",
+    "tooltip": "Back",
+    "on-click": "sh -c 'python3 \"$HOME/.local/share/material1-apps/material1-back.py\"'"
+  },
+  "custom/nav-home": {
+    "format": "○",
+    "tooltip": "App Drawer",
+    "on-click": "sh -c 'python3 \"$HOME/.local/share/material1-apps/material1-launcher.py\"'"
+  },
+  "custom/nav-overview": {
+    "format": "□",
+    "tooltip": "Recent Apps Overview",
+    "on-click": "sh -c 'python3 \"$HOME/.local/share/material1-apps/material1-recents.py\"'"
+  },
+  "custom/fab-drawer": {
+    "format": "＋",
+    "tooltip": "All Apps",
+    "on-click": "sh -c 'python3 \"$HOME/.local/share/material1-apps/material1-launcher.py\"'"
+  }
+}

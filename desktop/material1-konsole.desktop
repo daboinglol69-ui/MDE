@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=MDE Terminal
+Comment=Material Design 1 Terminal
+Exec=python3 __HOME__/.local/share/material1-apps/material1-konsole.py
+Icon=__HOME__/.local/share/icons/material1/mde-konsole.svg
+Terminal=false
+Type=Application
+NoDisplay=false
+Hidden=false
+StartupWMClass=material1-konsole
+Categories=System;TerminalEmulator;

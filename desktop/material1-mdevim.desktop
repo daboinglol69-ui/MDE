@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=MDEvim
+Comment=Material Design 1 Graphical Vim Text Editor
+Exec=python3 __HOME__/.local/share/material1-apps/material1-mdevim.py %F
+Icon=__HOME__/.local/share/icons/material1/mde-vim.svg
+Terminal=false
+Type=Application
+NoDisplay=false
+Hidden=false
+StartupWMClass=material1-mdevim
+Categories=Utility;TextEditor;Development;
+MimeType=text/plain;

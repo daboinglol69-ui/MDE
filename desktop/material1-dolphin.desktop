@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Files
+Comment=Material Design 1 File Manager
+Exec=python3 __HOME__/.local/share/material1-apps/material1-dolphin.py
+Icon=__HOME__/.local/share/icons/material1/mde-files.svg
+Terminal=false
+Type=Application
+NoDisplay=false
+Hidden=false
+StartupWMClass=material1-dolphin
+Categories=System;FileManager;

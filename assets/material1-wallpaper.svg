@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="#263238"/>
+  <polygon points="0,0 1250,0 780,1080 0,1080" fill="#303F9F" filter="url(#shadow)"/>
+  <polygon points="980,0 1920,0 1920,760 640,420" fill="#3F51B5" filter="url(#shadow)"/>
+  <polygon points="0,680 1120,380 1420,1080 0,1080" fill="#009688" filter="url(#shadow)"/>
+  <polygon points="1120,380 1920,190 1920,1080 1420,1080" fill="#00796B" filter="url(#shadow)"/>
+  <circle cx="1520" cy="760" r="140" fill="#FF4081" filter="url(#shadow)"/>
+  <polygon points="280,1080 760,640 1080,1080" fill="#FFC107" filter="url(#shadow)"/>
+</svg>

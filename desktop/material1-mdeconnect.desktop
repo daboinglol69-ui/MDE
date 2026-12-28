@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=MDE Connect
+Comment=Native Amber/Orange/Yellow UI for kdeconnectd
+Exec=python3 __HOME__/.local/share/material1-apps/material1-mdeconnect.py
+Icon=__HOME__/.local/share/icons/material1/mde-connect.svg
+Terminal=false
+Type=Application
+NoDisplay=false
+Hidden=false
+StartupWMClass=material1-mdeconnect
+Categories=Network;System;

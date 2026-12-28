@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Settings
+Comment=Material Design 1 System Settings
+Exec=python3 __HOME__/.local/share/material1-apps/material1-settings.py
+Icon=__HOME__/.local/share/icons/material1/mde-settings.svg
+Terminal=false
+Type=Application
+NoDisplay=false
+Hidden=false
+StartupWMClass=material1-settings
+Categories=Settings;System;

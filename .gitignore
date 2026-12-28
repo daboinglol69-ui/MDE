@@ -1,0 +1,26 @@
+# Python bytecode and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Test, build, and runtime artifacts
+.pytest_cache/
+*.log
+*.pid
+*.sock
+material1-backup-*/
+dist/
+build/
+*.zip

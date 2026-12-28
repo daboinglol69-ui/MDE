@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# MDE 1.0 Labwc autostart — duplicate-safe startup
+
+APP_DIR="$HOME/.local/share/material1-apps"
+WALLPAPER="$HOME/.local/share/wallpapers/material1-wallpaper.svg"
+DISABLED_BG="$HOME/.config/material1-autostart-disabled"
+
+mde_enabled() {
+  local id="$1"
+  if [ -f "$DISABLED_BG" ] && grep -Fxq "$id" "$DISABLED_BG" 2>/dev/null; then
+    return 1
+  fi
+  return 0
+}
+
+if [ -f "$WALLPAPER" ] && command -v swaybg >/dev/null 2>&1 && ! pgrep -x swaybg >/dev/null 2>&1; then
+  swaybg -i "$WALLPAPER" -m fill >/dev/null 2>&1 &
+fi
+
+if command -v waybar >/dev/null 2>&1 && ! pgrep -x waybar >/dev/null 2>&1; then
+  waybar -c "$HOME/.config/waybar/config-top.jsonc" -s "$HOME/.config/waybar/style-top.css" >/dev/null 2>&1 &
+  waybar -c "$HOME/.config/waybar/config-bottom.jsonc" -s "$HOME/.config/waybar/style-bottom.css" >/dev/null 2>&1 &
+fi
+
+if mde_enabled swaync && command -v swaync >/dev/null 2>&1 && ! pgrep -x swaync >/dev/null 2>&1; then
+  swaync >/dev/null 2>&1 &
+fi
+
+# Start persistent MDE daemons (self-guarded via private socket + PID file)
+LOG_DIR="${XDG_RUNTIME_DIR:-/tmp}/material1"
+mkdir -p "$LOG_DIR"
+if mde_enabled launcher-daemon; then
+  (sleep 0.4 && python3 "$APP_DIR/material1-launcher.py" --daemon) >"$LOG_DIR/launcher.log" 2>&1 &
+fi
+if mde_enabled recents-daemon; then
+  (sleep 0.4 && python3 "$APP_DIR/material1-recents.py" --daemon) >"$LOG_DIR/recents.log" 2>&1 &
+fi
+
+if mde_enabled nm-applet && command -v nm-applet >/dev/null 2>&1 && ! pgrep -x nm-applet >/dev/null 2>&1; then
+  nm-applet --indicator >/dev/null 2>&1 &
+fi
+
+if mde_enabled kdeconnectd && ! pgrep -x kdeconnectd >/dev/null 2>&1; then
+  if [ -x /usr/libexec/kdeconnectd ]; then
+    /usr/libexec/kdeconnectd >/dev/null 2>&1 &
+  elif command -v kdeconnectd >/dev/null 2>&1; then
+    kdeconnectd >/dev/null 2>&1 &
+  fi
+fi
+
+if mde_enabled polkit-agent; then
+  if ! pgrep -x polkit-gnome-au >/dev/null 2>&1 && [ -x /usr/libexec/polkit-gnome-authentication-agent-1 ]; then
+    /usr/libexec/polkit-gnome-authentication-agent-1 >/dev/null 2>&1 &
+  elif ! pgrep -x polkit-gnome-au >/dev/null 2>&1 && [ -x /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 ]; then
+    /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 >/dev/null 2>&1 &
+  elif ! pgrep -x polkit-kde-auth >/dev/null 2>&1 && [ -x /usr/libexec/polkit-kde-authentication-agent-1 ]; then
+    /usr/libexec/polkit-kde-authentication-agent-1 >/dev/null 2>&1 &
+  fi
+fi
+
+# Launch MDE Setup (post-installer) once on first login
+if [ ! -f "$HOME/.config/material1-postinstall.json" ] && [ -f "$APP_DIR/material1-postinstall.py" ]; then
+  (sleep 1.2 && python3 "$APP_DIR/material1-postinstall.py") >/dev/null 2>&1 &
+fi

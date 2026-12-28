@@ -1,0 +1,74 @@
+name: Bug Report
+description: Report a bug or crash in Material Design 1 Tablet DE (MDE 1.0)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue with **MDE 1.0**! Please fill out the fields below so we can reproduce it cleanly.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which part of MDE is affected?
+      options:
+        - App Drawer (material1-launcher.py)
+        - Recent Apps (material1-recents.py)
+        - Settings (material1-settings.py)
+        - Discover (material1-discover.py)
+        - MDE Terminal (material1-konsole.py)
+        - Files (material1-dolphin.py)
+        - MDE Connect (material1-mdeconnect.py)
+        - Installer / Uninstaller (install.sh / uninstall.sh)
+        - labwc / Waybar / SwayNC / Session file
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution & Version
+      description: e.g., Fedora 41, Debian 13, Arch Linux, Gentoo, Void Linux
+      placeholder: Fedora 41
+    validations:
+      required: true
+
+  - type: input
+    id: session
+    attributes:
+      label: Wayland Session / Display Manager
+      description: e.g., SDDM -> Material DE (MDE), GDM, TTY -> labwc
+      placeholder: SDDM -> Material DE (MDE)
+    validations:
+      required: false
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See error ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Terminal Output / Logs / Screenshots
+      description: Paste any traceback, journalctl output, or drag in screenshots.
+      render: shell
+    validations:
+      required: false

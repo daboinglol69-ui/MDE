@@ -1,0 +1,83 @@
+configuration {
+  modi: "drun,window";
+  show-icons: true;
+  icon-theme: "Papirus";
+  display-drun: "Apps";
+  display-window: "Recent";
+  drun-display-format: "{name}";
+  font: "Roboto 11";
+}
+
+* {
+  bg: #FAFAFA;
+  bg-alt: #FFFFFF;
+  primary: #3F51B5;
+  accent: #FF4081;
+  fg: #212121;
+  fg-muted: #757575;
+  background-color: transparent;
+  text-color: @fg;
+}
+
+window {
+  width: 720px;
+  background-color: @bg;
+  border: 1px;
+  border-color: #E0E0E0;
+  border-radius: 2px;
+  padding: 0px;
+}
+
+mainbox {
+  children: [ inputbar, listview ];
+}
+
+inputbar {
+  background-color: @primary;
+  text-color: #FFFFFF;
+  padding: 16px 20px;
+  children: [ prompt, entry ];
+}
+
+prompt {
+  text-color: #FFFFFF;
+  font: "Roboto Medium 12";
+  padding: 0px 14px 0px 0px;
+}
+
+entry {
+  text-color: #FFFFFF;
+  placeholder: "Search apps...";
+  placeholder-color: rgba(255, 255, 255, 0.72);
+}
+
+listview {
+  columns: 4;
+  lines: 4;
+  spacing: 12px;
+  padding: 18px;
+  background-color: @bg;
+}
+
+element {
+  orientation: vertical;
+  padding: 14px 8px;
+  border-radius: 2px;
+  background-color: @bg-alt;
+}
+
+element selected {
+  background-color: #E8EAF6;
+  text-color: @primary;
+}
+
+element-icon {
+  size: 48px;
+  horizontal-align: 0.5;
+}
+
+element-text {
+  horizontal-align: 0.5;
+  padding: 8px 0px 0px 0px;
+  font: "Roboto 10";
+}
