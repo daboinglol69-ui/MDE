@@ -28,7 +28,7 @@
     "on-click": "sh -c 'python3 \"$HOME/.local/share/material1-apps/material1-recents.py\"'"
   },
   "custom/fab-drawer": {
-    "format": "＋",
+    "format": "+",
     "tooltip": "All Apps",
     "on-click": "sh -c 'python3 \"$HOME/.local/share/material1-apps/material1-launcher.py\"'"
   }

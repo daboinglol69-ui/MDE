@@ -25,6 +25,7 @@ Per-user installs run `./install.sh`. System packagers can stage files manually 
 - `desktop/*.desktop` → replace `__HOME__` with the target prefix/home and install to `/usr/share/applications/` or `~/.local/share/applications/` (`0644`)
 - `wayland-sessions/material-de.desktop` → `/usr/share/wayland-sessions/material-de.desktop` (`0644`)
 - `assets/icons/*.svg` → `/usr/share/icons/material1/` or `~/.local/share/icons/material1/` (`0644`)
+- `assets/fonts/*.ttf` → `/usr/share/fonts/material1/` or `~/.local/share/fonts/material1/` (`0644`), then run `fc-cache`
 - `assets/material1-wallpaper.svg`, `assets/material1-lock.png` → `.../wallpapers/` (`0644`)
 - `themes/Material1/openbox-3/themerc` → `.../themes/Material1/openbox-3/themerc` (`0644`)
 - `config/{labwc,waybar,rofi,swaync,swaylock}/*` → default user configs (copy to `~/.config/` on first login or `/etc/skel/.config/`; replace `__HOME__` in `config/swaylock/config`; keep `config/labwc/autostart` executable `0755`)
@@ -32,6 +33,8 @@ Per-user installs run `./install.sh`. System packagers can stage files manually 
 ## Runtime Dependencies
 
 See `install.sh` for the exact per-distro package arrays covering Fedora (DNF), Debian/Ubuntu/Linux Mint (APT), Arch Linux (pacman + AUR `wlrctl`), Gentoo (Portage + GURU overlay), Void Linux (XBPS), NixOS, and LFS.
+
+`vim` and VTE 2.91 (the GTK3 build, with its GObject introspection typelib) are hard dependencies: MDEvim and MDE Terminal cannot run without them.
 
 ## FreeBSD Notes
 - Wayland session path: `/usr/local/share/wayland-sessions/material-de.desktop`

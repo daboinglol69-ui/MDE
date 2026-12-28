@@ -24,9 +24,11 @@ from material1_ui import (
     is_pid_matching,
     make_appbar,
     make_fab,
+    make_icon_image,
     pid_path,
     remove_pid_file,
     send_daemon_command,
+    set_app_identity,
     set_window_icon,
     socket_path,
     write_pid_file,
@@ -139,12 +141,8 @@ def main() -> None:
     if "--daemon" in sys.argv and send_daemon_command(APP_NAME, "PING"):
         sys.exit(0)
 
-    import gi
-
-    gi.require_version("Gdk", "3.0")
-    gi.require_version("Gtk", "3.0")
-    from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango
-    GLib.set_prgname("material1-launcher")
+    set_app_identity("material1-launcher")
+    from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 
     class MaterialLauncherWindow(Gtk.Window):
         def __init__(self):
@@ -377,26 +375,6 @@ def main() -> None:
                     ctx.remove_class("m1-tab-btn-active")
             self.render()
 
-        def _make_icon_image(self, icon, size: int):
-            if icon is not None:
-                if isinstance(icon, Gio.FileIcon):
-                    path = icon.get_file().get_path()
-                    if path and os.path.exists(path):
-                        try:
-                            pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, size, size, True)
-                            return Gtk.Image.new_from_pixbuf(pb)
-                        except Exception:
-                            pass
-                try:
-                    img = Gtk.Image.new_from_gicon(icon, Gtk.IconSize.DND)
-                    img.set_pixel_size(size)
-                    return img
-                except Exception:
-                    pass
-            img = Gtk.Image.new_from_icon_name("application-x-executable", Gtk.IconSize.DND)
-            img.set_pixel_size(size)
-            return img
-
         def make_nougat_folder_button(self, fname: str, apps):
             btn = Gtk.Button()
             btn.set_can_focus(False)
@@ -414,7 +392,7 @@ def main() -> None:
             mini.set_halign(Gtk.Align.CENTER)
             mini.set_valign(Gtk.Align.CENTER)
             for i, app in enumerate(apps[:4]):
-                mini.attach(self._make_icon_image(app.get_icon(), 16), i % 2, i // 2, 1, 1)
+                mini.attach(make_icon_image(app.get_icon(), 16), i % 2, i // 2, 1, 1)
             circle.pack_start(mini, True, True, 0)
 
             lbl = Gtk.Label(label=fname)
@@ -438,7 +416,7 @@ def main() -> None:
             btn.get_style_context().add_class("m1-app-tile")
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
             box.set_valign(Gtk.Align.CENTER)
-            img = self._make_icon_image(app.get_icon(), 40)
+            img = make_icon_image(app.get_icon(), 40)
             lbl = Gtk.Label(label=(app.get_display_name() or "App"))
             lbl.set_line_wrap(True)
             lbl.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)

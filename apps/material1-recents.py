@@ -13,7 +13,7 @@ import socket
 import subprocess
 import sys
 import threading
-from typing import List, Set, Tuple
+from typing import List, Sequence, Set, Tuple
 
 APP_NAME = "material1-recents"
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -21,15 +21,18 @@ if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
 from material1_ui import (
+    GENERIC_ICON,
     apply_material1_theme,
     attach_ripples_recursive,
     command_exists,
     is_pid_matching,
     make_fab,
+    make_icon_image,
     pid_path,
     remove_pid_file,
     run_cmd,
     send_daemon_command,
+    set_app_identity,
     set_window_icon,
     snaps_dir,
     socket_path,
@@ -59,6 +62,36 @@ def is_mde_shell_window(app_id: str, title: str) -> bool:
     if "material1-recents" in aid or "material1-launcher" in aid:
         return True
     return False
+
+
+def normalize_app_id(app_id: str) -> str:
+    """Lower-case an app_id or desktop file ID and drop a .desktop/.py suffix."""
+    aid = (app_id or "").strip().lower()
+    for suffix in (".desktop", ".py"):
+        if aid.endswith(suffix):
+            aid = aid[: -len(suffix)]
+    return aid
+
+
+def match_desktop_entry(app_id: str, entries: Sequence[Tuple[str, str]]) -> int | None:
+    """Return the index of the (desktop_id, StartupWMClass) entry owning app_id.
+
+    Exact matches win. Otherwise the last part of a reverse-DNS name may match
+    ("org.kde.dolphin" and "dolphin"), but never an arbitrary substring.
+    """
+    aid = normalize_app_id(app_id)
+    if not aid:
+        return None
+    ids = [normalize_app_id(desktop_id) for desktop_id, _ in entries]
+    if aid in ids:
+        return ids.index(aid)
+    for i, (_, wm_class) in enumerate(entries):
+        if normalize_app_id(wm_class) == aid:
+            return i
+    for i, did in enumerate(ids):
+        if ("." in did) != ("." in aid) and did.rsplit(".", 1)[-1] == aid.rsplit(".", 1)[-1]:
+            return i
+    return None
 
 
 def parse_toplevel_list(raw: str) -> List[Tuple[str, str]]:
@@ -230,40 +263,22 @@ def main() -> None:
     if "--daemon" in sys.argv and send_daemon_command(APP_NAME, "PING"):
         sys.exit(0)
 
-    import gi
-
-    gi.require_version("Gdk", "3.0")
-    gi.require_version("Gtk", "3.0")
+    set_app_identity("material1-recents")
     from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk
-    GLib.set_prgname("material1-recents")
 
     def find_app_icon(app_id: str):
-        low = (app_id or "").lower()
-        if not low:
-            return None
-        for a in Gio.AppInfo.get_all():
-            aid = (a.get_id() or "").lower()
-            stem = aid[:-8] if aid.endswith(".desktop") else aid
-            if low == stem or low in aid:
-                return a.get_icon()
-        return None
+        apps = Gio.AppInfo.get_all()
+        idx = match_desktop_entry(
+            app_id,
+            [
+                (a.get_id() or "", (a.get_startup_wm_class() or "") if hasattr(a, "get_startup_wm_class") else "")
+                for a in apps
+            ],
+        )
+        return apps[idx].get_icon() if idx is not None else None
 
-    def make_icon_img(gicon, fallback_name: str, size: int):
-        if isinstance(gicon, Gio.FileIcon):
-            path = gicon.get_file().get_path()
-            if path and os.path.exists(path):
-                try:
-                    pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, size, size, True)
-                    return Gtk.Image.new_from_pixbuf(pb)
-                except Exception:
-                    pass
-        if gicon is not None:
-            img = Gtk.Image.new_from_gicon(gicon, Gtk.IconSize.MENU)
-            img.set_pixel_size(size)
-            return img
-        img = Gtk.Image.new_from_icon_name(fallback_name or "application-x-executable", Gtk.IconSize.MENU)
-        img.set_pixel_size(size)
-        return img
+    def make_icon_img(gicon, app_id: str, size: int):
+        return make_icon_image(gicon, size, [normalize_app_id(app_id), GENERIC_ICON])
 
     class MaterialRecentsWindow(Gtk.Window):
         def __init__(self):

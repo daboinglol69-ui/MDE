@@ -1,5 +1,12 @@
 # Changelog
 
+### Icon, Vim/VTE Install & Volume Key Fixes
+- Status bar icons no longer show as boxes: bundled a small **MDE Symbols** font (`assets/fonts/`, installed to `~/.local/share/fonts/material1`) and replaced the full-width plus sign on the drawer, Files and Terminal buttons.
+- Every app now sets a Wayland app ID matching its `.desktop` file, so **Recent Apps** shows the right icon instead of a broken image. Missing theme icons fall back to a similar icon.
+- Replaced the nonexistent waybar module `wlr/window` with an icon-only `wlr/taskbar`.
+- `install.sh` now requires `vim` and VTE on every distro (also with `--minimal`), retries packages one at a time if a batch fails, and exits with an error if `labwc`, `vim` or VTE is still missing. Corrected several package names.
+- The volume and mute keys work again: labwc rejected the old inline commands, so they now call `apps/material1-volume.py`.
+
 ### Added Visnux to `mdefetch`
 - Added `assets/distro-logos/visnux.svg` and the **Visnux** MD1 theme (`#558B2F` Light Green 800, `#33691E` Light Green 900, `#6D4C41` Brown 600 accent, `#F1F8E9` tint) to `apps/material1-mdefetch.py` (12 total distros, still no `generic.svg` / MDE Linux).
 

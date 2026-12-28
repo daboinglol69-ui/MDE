@@ -39,23 +39,25 @@ chmod +x install.sh
 `install.sh` backs up your existing `labwc`, `waybar`, `rofi`, `swaync`, and `material1-apps` folders to a timestamped directory, reads `/etc/os-release`, and runs **only** your distro's matching package manager:
 
 - **Fedora / Nobara / Ultramarine** — `dnf` / `rpm`
-- **Ubuntu / Linux Mint / Debian** — `apt-get` / `dpkg` (checks repo availability first so missing packages don't abort)
+- **Ubuntu / Linux Mint / Debian** — `apt-get` / `dpkg`
 - **Arch / Manjaro / EndeavourOS / CachyOS** — `pacman` (`wlrctl` is optional in the AUR: `yay -S wlrctl`)
-- **Gentoo** — `emerge --noreplace` (`gui-apps/swaync` and `gui-apps/wlrctl` may require the GURU overlay)
+- **Gentoo** — `emerge --noreplace` (`gui-apps/swaync` comes from the GURU overlay)
 - **Void Linux** — `xbps-install`
 - **NixOS** — skips imperative installs and prints the `environment.systemPackages` list
 - **LFS** — skips package installation and prints the source-build dependency list
+
+`vim` and VTE 2.91 are required on every distro, including with `--minimal`: MDEvim and MDE Terminal cannot run without them. If installing everything together fails, `install.sh` retries packages one at a time and names each one it could not install. It exits with an error if `labwc`, `vim`, or VTE is still missing at the end.
 
 ### Fedora Package Reference
 
 Required:
 ```bash
-sudo dnf install labwc waybar swaybg SwayNotificationCenter rofi-wayland swaylock papirus-icon-theme google-roboto-fonts librsvg2 python3-gobject gtk3
+sudo dnf install labwc waybar swaybg SwayNotificationCenter rofi swaylock papirus-icon-theme google-roboto-fonts librsvg2 python3-gobject gtk3 vim-enhanced vte291 wlrctl grim
 ```
 
 Optional:
 ```bash
-sudo dnf install vte291 brightnessctl wlrctl grim wlr-randr NetworkManager bluez pulseaudio-utils power-profiles-daemon kde-connect polkit-gnome
+sudo dnf install brightnessctl slurp wl-clipboard wtype wlr-randr NetworkManager bluez pulseaudio-utils kde-connect
 ```
 
 ## Good to Know & Tips
@@ -83,7 +85,7 @@ sudo dnf install vte291 brightnessctl wlrctl grim wlr-randr NetworkManager bluez
 ## Troubleshooting
 
 - **`No match for argument: materia-gtk-theme` on Fedora**: `materia-gtk-theme` was orphaned on newer Fedora releases. `install.sh` treats it as optional and skips it—MDE's built-in Material 1 CSS styles all MDE apps anyway.
-- **Missing `labwc` on Ubuntu 24.04 LTS / Linux Mint 22**: Newer Debian (13/Trixie) and Ubuntu (24.10+) include `labwc` in official repos; older LTS releases need a backport or source build.
+- **Missing `labwc` on older Debian / Ubuntu / Mint**: Debian 13 (Trixie) and Ubuntu 24.04 (`universe`) or newer include `labwc`; older releases need a backport or source build.
 - **MDE Connect says `DAEMON STOPPED`**: Open the **DAEMON STATUS** tab and click **START DAEMON** (or run `kdeconnectd &`). Confirm `kde-connect` is installed and reachable on the session D-Bus.
 - **Discover package search / backends**: Discover auto-detects `/etc/os-release` and calls only the host distro's native package manager (`dnf`/`rpm`, `apt`/`apt-cache`/`dpkg-query`, `pacman`, `emerge`/`qlist`, `xbps-query`/`xbps-install`, or read-only `nix search nixpkgs`). Ensure the distro's CLI tools and `pkexec` (for installs/removals/upgrades) are installed.
 - **App Drawer / Recents feel stuck after an edit**: Re-run `./install.sh`—it gracefully sends `QUIT` over the private Unix sockets in `$XDG_RUNTIME_DIR/material1/` and restarts both daemons cleanly (no broad `pkill -f`).

@@ -30,9 +30,11 @@ from material1_ui import (
     command_exists,
     load_scheme_name,
     make_appbar,
+    make_icon_image,
     notify_all_daemons,
     run_cmd,
     save_scheme_name,
+    set_app_identity,
     set_window_icon,
 )
 
@@ -203,10 +205,7 @@ def parse_volume_percent(raw: str) -> int | None:
 
 
 def main() -> None:
-    import gi
-
-    gi.require_version("Gdk", "3.0")
-    gi.require_version("Gtk", "3.0")
+    set_app_identity("material1-settings")
     from gi.repository import Gdk, GLib, Gtk
 
     class MaterialSettings(Gtk.Window):
@@ -267,7 +266,7 @@ def main() -> None:
                 btn = Gtk.Button()
                 btn.get_style_context().add_class("m1-nav-item")
                 row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-                row.pack_start(Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.MENU), False, False, 0)
+                row.pack_start(make_icon_image(icon, 16), False, False, 0)
                 row.pack_start(Gtk.Label(label=label, xalign=0), True, True, 0)
                 btn.add(row)
                 btn.connect("clicked", lambda _, k=key: self.select_page(k))

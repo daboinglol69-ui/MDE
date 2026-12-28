@@ -24,7 +24,9 @@ from material1_ui import (
     command_exists,
     make_appbar,
     make_fab,
+    make_icon_image,
     run_cmd,
+    set_app_identity,
     set_window_icon,
 )
 
@@ -428,10 +430,7 @@ def list_devices_dbus() -> Tuple[List[Dict], str]:
 
 
 def main() -> None:
-    import gi
-
-    gi.require_version("Gdk", "3.0")
-    gi.require_version("Gtk", "3.0")
+    set_app_identity("material1-mdeconnect")
     from gi.repository import GLib, Gtk, Pango
 
     class MDEConnectWindow(Gtk.Window):
@@ -776,8 +775,7 @@ def main() -> None:
 
                 top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
                 icon_name = "smartphone" if "phone" in d["name"].lower() else "network-wireless"
-                icon = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.DND)
-                icon.set_pixel_size(36)
+                icon = make_icon_image(icon_name, 36)
                 top.pack_start(icon, False, False, 0)
 
                 info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)

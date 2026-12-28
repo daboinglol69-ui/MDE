@@ -13,11 +13,12 @@ if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
 from material1_ui import (
-    get_runtime_dir,
     apply_material1_theme,
     attach_ripples_recursive,
     command_exists,
+    get_runtime_dir,
     make_appbar,
+    set_app_identity,
     set_window_icon,
 )
 
@@ -253,10 +254,7 @@ def _write_mdevim_rc() -> str:
 
 
 def main() -> None:
-    import gi
-
-    gi.require_version("Gdk", "3.0")
-    gi.require_version("Gtk", "3.0")
+    set_app_identity("material1-mdevim")
     from gi.repository import Gdk, GLib, Gtk, Pango
 
     initial_file = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].strip() else None

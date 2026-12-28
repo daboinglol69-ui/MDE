@@ -26,6 +26,7 @@ from material1_ui import (
     make_appbar,
     make_fab,
     run_cmd,
+    set_app_identity,
     set_window_icon,
 )
 
@@ -345,10 +346,7 @@ BACKEND_LABELS: Dict[str, str] = {
 
 
 def main() -> None:
-    import gi
-
-    gi.require_version("Gdk", "3.0")
-    gi.require_version("Gtk", "3.0")
+    set_app_identity("material1-discover")
     from gi.repository import GLib, Gtk
 
     class MaterialDiscover(Gtk.Window):
