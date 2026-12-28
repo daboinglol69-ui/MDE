@@ -330,11 +330,16 @@ class TestConfigsAndDesktopEntries(unittest.TestCase):
         for py in sorted(APPS.glob("*.py")):
             src = py.read_text(encoding="utf-8")
             if "from gi.repository import" in src and "Gdk" in src:
-                self.assertIn(
-                    'gi.require_version("Gdk", "3.0")',
-                    src,
+                # set_app_identity() in material1_ui.py pins Gdk and Gtk 3.0.
+                pins = [src.find(p) for p in ('gi.require_version("Gdk", "3.0")', "    set_app_identity(")]
+                first_import = src.index("from gi.repository import")
+                self.assertTrue(
+                    any(0 <= pin < first_import for pin in pins),
                     f"{py.name} must pin Gdk 3.0 before importing gi.repository.Gdk",
                 )
+        ui_src = (APPS / "material1_ui.py").read_text(encoding="utf-8")
+        body = ui_src[ui_src.index("def set_app_identity("):]
+        self.assertLess(body.index('gi.require_version("Gdk", "3.0")'), body.index("from gi.repository import"))
 
     def test_xml_and_svgs_valid(self):
         ET.parse(ROOT / "config/labwc/rc.xml")
@@ -464,7 +469,10 @@ class TestMDEvimLogic(unittest.TestCase):
         self.assertEqual(wb["pulseaudio"].get("max-volume"), 100)
         rc = (ROOT / "config/labwc/rc.xml").read_text(encoding="utf-8")
         self.assertIn("XF86AudioRaiseVolume", rc)
-        self.assertIn("-l 1.0", rc)
+        self.assertIn("material1-volume.py up", rc)
+        helper = (APPS / "material1-volume.py").read_text(encoding="utf-8")
+        self.assertIn('"-l", "1.0"', helper)
+        self.assertIn("min(current + STEP, 100)", helper)
         st = (APPS / "material1-settings.py").read_text(encoding="utf-8")
         self.assertIn("max(0, min(100,", st)
 

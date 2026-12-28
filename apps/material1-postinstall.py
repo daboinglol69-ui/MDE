@@ -27,6 +27,7 @@ from material1_ui import (
     command_exists,
     make_appbar,
     run_cmd,
+    set_app_identity,
     set_window_icon,
 )
 
@@ -380,10 +381,7 @@ def detect_installed_other_de(sys_dir: Path = SYS_AUTOSTART_DIR) -> List[Dict]:
 
 
 def main() -> None:
-    import gi
-
-    gi.require_version("Gdk", "3.0")
-    gi.require_version("Gtk", "3.0")
+    set_app_identity("material1-postinstall")
     from gi.repository import GLib, Gtk, Pango
 
     class PostInstallWindow(Gtk.Window):

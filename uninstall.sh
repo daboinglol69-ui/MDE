@@ -3,6 +3,7 @@ set -euo pipefail
 
 APP_DIR="$HOME/.local/share/material1-apps"
 ICON_DIR="$HOME/.local/share/icons/material1"
+FONT_DIR="$HOME/.local/share/fonts/material1"
 DESKTOP_DIR="$HOME/.local/share/applications"
 THEME_DIR="$HOME/.local/share/themes/Material1"
 WALLPAPER_FILE="$HOME/.local/share/wallpapers/material1-wallpaper.svg"
@@ -110,8 +111,11 @@ log_info "Stopping MDE daemons..."
 stop_daemon "material1-launcher"
 stop_daemon "material1-recents"
 
-log_info "Removing MDE application files, icons, theme, wallpaper, and desktop entries..."
-rm -rf "$APP_DIR" "$ICON_DIR" "$THEME_DIR" "$RUNTIME_DIR"
+log_info "Removing MDE application files, icons, fonts, theme, wallpaper, and desktop entries..."
+rm -rf "$APP_DIR" "$ICON_DIR" "$FONT_DIR" "$THEME_DIR" "$RUNTIME_DIR"
+if command -v fc-cache >/dev/null 2>&1; then
+  fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
+fi
 rm -f "$WALLPAPER_FILE" "$HOME/.local/share/wallpapers/material1-lock.png" "$SCHEME_FILE" "$HOME/.config/material1-postinstall.json" "$HOME/.config/material1-settings.json" "$HOME/.config/material1-autostart-disabled" "$HOME/.local/bin/mdegears" "$HOME/.local/bin/mdefetch"
 if [ -d "$HOME/.config/autostart" ]; then
   for _ov in "$HOME/.config/autostart/"*.desktop; do

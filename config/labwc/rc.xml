@@ -66,13 +66,13 @@
       <action name="Execute" command="sh -c 'python3 $HOME/.local/share/material1-apps/material1-screenshot.py --region'" />
     </keybind>
     <keybind key="XF86AudioRaiseVolume">
-      <action name="Execute" command="sh -c 'if command -v wpctl &gt;/dev/null 2&gt;&amp;1; then wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+; elif command -v pactl &gt;/dev/null 2&gt;&amp;1; then pactl set-sink-mute @DEFAULT_SINK@ 0; cur=$(pactl get-sink-volume @DEFAULT_SINK@ | grep -oE &quot;[0-9]+%&quot; | head -n1 | tr -d %); nxt=$(( ${cur:-0} + 5 )); [ &quot;$nxt&quot; -gt 100 ] &amp;&amp; nxt=100; pactl set-sink-volume @DEFAULT_SINK@ &quot;${nxt}%&quot;; fi'" />
+      <action name="Execute" command="sh -c 'python3 $HOME/.local/share/material1-apps/material1-volume.py up'" />
     </keybind>
     <keybind key="XF86AudioLowerVolume">
-      <action name="Execute" command="sh -c 'if command -v wpctl &gt;/dev/null 2&gt;&amp;1; then wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-; elif command -v pactl &gt;/dev/null 2&gt;&amp;1; then pactl set-sink-volume @DEFAULT_SINK@ -5%; fi'" />
+      <action name="Execute" command="sh -c 'python3 $HOME/.local/share/material1-apps/material1-volume.py down'" />
     </keybind>
     <keybind key="XF86AudioMute">
-      <action name="Execute" command="sh -c 'if command -v wpctl &gt;/dev/null 2&gt;&amp;1; then wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle; elif command -v pactl &gt;/dev/null 2&gt;&amp;1; then pactl set-sink-mute @DEFAULT_SINK@ toggle; fi'" />
+      <action name="Execute" command="sh -c 'python3 $HOME/.local/share/material1-apps/material1-volume.py mute'" />
     </keybind>
     <keybind key="A-F4">
       <action name="Close" />

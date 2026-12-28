@@ -1,5 +1,5 @@
 * {
-  font-family: "Roboto", "Noto Sans", sans-serif;
+  font-family: "Roboto", "MDE Symbols", "Noto Sans", sans-serif;
   font-size: 16px;
   border: none;
   min-height: 0;
@@ -34,27 +34,6 @@ window#waybar {
 #custom-nav-overview:active {
   background-color: rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
-}
-
-#taskbar {
-  margin-left: 8px;
-}
-
-#taskbar button {
-  padding: 4px 10px;
-  margin: 4px 3px;
-  border-radius: 2px;
-  background-color: transparent;
-  transition: background-color 180ms cubic-bezier(0.4, 0.0, 0.2, 1.0);
-}
-
-#taskbar button.active {
-  background-color: rgba(63, 81, 181, 0.45);
-  border-bottom: 2px solid #FF4081;
-}
-
-#taskbar button:hover {
-  background-color: rgba(255, 255, 255, 0.12);
 }
 
 #custom-fab-drawer {

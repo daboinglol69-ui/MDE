@@ -135,10 +135,9 @@ def main() -> None:
         print(f"{args.headless_frames} frames in {dt:.3f} seconds = {args.headless_frames / dt:.1f} FPS (headless)")
         return
 
-    import gi
+    from material1_ui import set_app_identity
 
-    gi.require_version("Gdk", "3.0")
-    gi.require_version("Gtk", "3.0")
+    set_app_identity("material1-mdegears")
     from gi.repository import Gdk, GLib, Gtk
 
     class MDEgearsWindow(Gtk.Window):

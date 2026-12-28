@@ -455,13 +455,16 @@ def main() -> None:
         print(format_text_fetch(specs, color=args.text and not args.headless))
         return
 
-    import gi
+    from material1_ui import (
+        apply_material1_theme,
+        attach_ripple,
+        attach_ripples_recursive,
+        set_app_identity,
+        set_image_icon,
+    )
 
-    gi.require_version("Gdk", "3.0")
-    gi.require_version("Gtk", "3.0")
+    set_app_identity("material1-mdefetch")
     from gi.repository import Gdk, GdkPixbuf, Gtk
-
-    from material1_ui import apply_material1_theme, attach_ripple, attach_ripples_recursive
 
     apply_material1_theme()
 
@@ -559,9 +562,9 @@ def main() -> None:
                 pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(logo_path), 124, 124, True)
                 logo_img.set_from_pixbuf(pb)
             except Exception:
-                logo_img.set_from_icon_name("computer", Gtk.IconSize.DIALOG)
+                set_image_icon(logo_img, ["computer"], 124)
         else:
-            logo_img.set_from_icon_name("computer", Gtk.IconSize.DIALOG)
+            set_image_icon(logo_img, ["computer"], 124)
 
         for c in swatch_box.get_children():
             swatch_box.remove(c)

@@ -913,6 +913,147 @@ def apply_material1_theme(scheme_name: Optional[str] = None) -> None:
         print(f"[MDE WARN] Failed to load Material 1 CSS theme: {exc}", file=sys.stderr)
 
 
+def set_app_identity(app_id: str) -> None:
+    """Make the Wayland app_id match `<app_id>.desktop`; call before creating windows.
+
+    GTK3 derives the app_id from the program name. PyGObject initialises GTK
+    while importing it and may set that name from sys.argv[0]
+    ("material1-foo.py"), so set it both before and after the import.
+    """
+    import gi
+
+    gi.require_version("Gdk", "3.0")
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import GLib
+
+    GLib.set_prgname(app_id)
+    from gi.repository import Gdk, Gtk  # noqa: F401  (importing Gtk initialises it)
+
+    GLib.set_prgname(app_id)
+    Gdk.set_program_class(app_id)
+
+
+GENERIC_ICON = "application-x-executable"
+_ICON_THEME = None
+_LOADABLE_ICONS: dict = {}
+
+# Alternatives for names that are not present in every icon theme.
+ICON_FALLBACKS = {
+    "smartphone": ("phone", "phone-symbolic", "multimedia-player"),
+    "network-wireless": ("network-wireless-symbolic", "network-workgroup"),
+    "bluetooth": ("bluetooth-active", "preferences-system-bluetooth", "bluetooth-symbolic", "bluetooth-active-symbolic"),
+    "audio-volume-high": ("audio-volume-high-symbolic", "audio-card"),
+    "video-display": ("video-display-symbolic", "computer"),
+    "battery": ("battery-full", "battery-good", "battery-symbolic", "battery-good-symbolic"),
+    "input-touchpad": ("input-touchpad-symbolic", "input-mouse", "input-mouse-symbolic"),
+    "preferences-desktop-theme": ("preferences-desktop-appearance", "applications-graphics", "preferences-desktop-appearance-symbolic"),
+    "preferences-system-time": ("preferences-system-time-symbolic", "clock"),
+    "help-about": ("help-about-symbolic", "dialog-information"),
+    "computer": ("computer-symbolic", "video-display"),
+    "drive-harddisk": ("drive-harddisk-symbolic", "folder"),
+    "user-home": ("user-home-symbolic", "folder"),
+    "user-desktop": ("user-desktop-symbolic", "folder"),
+    "folder": ("folder-symbolic", "inode-directory"),
+    "folder-download": ("folder-download-symbolic", "folder"),
+    "folder-documents": ("folder-documents-symbolic", "folder"),
+    "folder-pictures": ("folder-pictures-symbolic", "folder"),
+    "folder-music": ("folder-music-symbolic", "folder"),
+    "folder-videos": ("folder-videos-symbolic", "folder"),
+    "text-x-generic": ("text-x-generic-symbolic",),
+    GENERIC_ICON: ("application-x-executable-symbolic",),
+}
+
+
+def icon_name_candidates(names: Sequence[str]) -> list:
+    """Expand icon names into an ordered, de-duplicated list of names to try.
+
+    Accepts names carrying an image extension or a path, as some .desktop
+    files do ("foo.png", "/opt/foo/foo.svg").
+    """
+    out: list = []
+    for raw in names:
+        name = os.path.basename((raw or "").strip())
+        stem, ext = os.path.splitext(name)
+        if ext.lower() in (".png", ".svg", ".xpm"):
+            name = stem
+        queue = [name]
+        while queue:
+            cur = queue.pop(0)
+            if cur and cur not in out:
+                out.append(cur)
+                queue.extend(ICON_FALLBACKS.get(cur, ()))
+    return out
+
+
+def pick_icon_name(names: Sequence[str], has_icon: Callable[[str], bool]) -> Optional[str]:
+    """Return the first candidate icon name for which has_icon() is true, else None."""
+    for name in icon_name_candidates(names):
+        if has_icon(name):
+            return name
+    return None
+
+
+def set_image_icon(img, names: Sequence[str], size: int) -> None:
+    """Show the first loadable themed icon, or nothing: never the broken-image icon."""
+    from gi.repository import Gtk
+
+    global _ICON_THEME
+    theme = Gtk.IconTheme.get_default()
+    if _ICON_THEME is None:
+        _ICON_THEME = theme
+        theme.connect("changed", lambda *_: _LOADABLE_ICONS.clear())
+
+    def loadable(name: str) -> bool:
+        key = (name, size)
+        if key not in _LOADABLE_ICONS:
+            try:
+                # Loading fails when e.g. the theme is SVG-only and no SVG loader is installed.
+                _LOADABLE_ICONS[key] = theme.has_icon(name) and theme.load_icon(name, size, 0) is not None
+            except Exception:
+                _LOADABLE_ICONS[key] = False
+        return _LOADABLE_ICONS[key]
+
+    name = pick_icon_name(names, loadable)
+    if name:
+        img.set_from_icon_name(name, Gtk.IconSize.DND)
+        img.set_pixel_size(size)
+    else:
+        img.clear()
+    img.set_size_request(size, size)
+
+
+def make_icon_image(icon, size: int, fallbacks: Sequence[str] = (GENERIC_ICON,)):
+    """Build a Gtk.Image from a Gio.Icon, an icon name or None, trying fallbacks in turn."""
+    from gi.repository import GdkPixbuf, Gio, Gtk
+
+    names: list = []
+    if isinstance(icon, str):
+        names.append(icon)
+    elif isinstance(icon, Gio.FileIcon):
+        path = icon.get_file().get_path()
+        if path:
+            try:
+                pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, size, size, True)
+                return Gtk.Image.new_from_pixbuf(pb)
+            except Exception:
+                names.append(path)
+    elif isinstance(icon, Gio.ThemedIcon):
+        names.extend(icon.get_names())
+    elif icon is not None:
+        # Emblemed or in-memory icons: let GTK render them if it can.
+        try:
+            info = Gtk.IconTheme.get_default().lookup_by_gicon(icon, size, 0)
+            if info is not None and info.load_icon() is not None:
+                img = Gtk.Image.new_from_gicon(icon, Gtk.IconSize.DND)
+                img.set_pixel_size(size)
+                return img
+        except Exception:
+            pass
+    img = Gtk.Image()
+    set_image_icon(img, [*names, *fallbacks], size)
+    return img
+
+
 def set_window_icon(win, icon_filename: str) -> None:
     path = os.path.join(ICON_DIR, icon_filename)
     if os.path.isfile(path):

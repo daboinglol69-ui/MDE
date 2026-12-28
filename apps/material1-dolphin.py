@@ -16,16 +16,15 @@ from material1_ui import (
     attach_ripples_recursive,
     make_appbar,
     make_fab,
+    make_icon_image,
     run_cmd,
+    set_app_identity,
     set_window_icon,
 )
 
 
 def main() -> None:
-    import gi
-
-    gi.require_version("Gdk", "3.0")
-    gi.require_version("Gtk", "3.0")
+    set_app_identity("material1-dolphin")
     from gi.repository import Gio, Gtk, Pango
 
     def get_file_image(entry):
@@ -38,16 +37,10 @@ def main() -> None:
                 "Videos": "folder-videos",
                 "Desktop": "user-desktop",
             }
-            img = Gtk.Image.new_from_icon_name(special.get(entry.name, "folder"), Gtk.IconSize.DND)
-        else:
-            ctype, _ = Gio.content_type_guess(entry.path, None)
-            gicon = Gio.content_type_get_icon(ctype) if ctype else None
-            if gicon:
-                img = Gtk.Image.new_from_gicon(gicon, Gtk.IconSize.DND)
-            else:
-                img = Gtk.Image.new_from_icon_name("text-x-generic", Gtk.IconSize.DND)
-        img.set_pixel_size(32)
-        return img
+            return make_icon_image(special.get(entry.name, "folder"), 32, ["folder"])
+        ctype, _ = Gio.content_type_guess(entry.path, None)
+        gicon = Gio.content_type_get_icon(ctype) if ctype else None
+        return make_icon_image(gicon, 32, ["text-x-generic"])
 
     class MaterialFiles(Gtk.Window):
         def __init__(self):
@@ -100,7 +93,7 @@ def main() -> None:
                 b = Gtk.Button()
                 b.get_style_context().add_class("m1-nav-item")
                 row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-                row.pack_start(Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.MENU), False, False, 0)
+                row.pack_start(make_icon_image(icon, 16), False, False, 0)
                 row.pack_start(Gtk.Label(label=label, xalign=0), True, True, 0)
                 b.add(row)
                 b.connect("clicked", lambda _, p=path: self.load_dir(p))
@@ -115,7 +108,7 @@ def main() -> None:
             split.pack_start(scroll, True, True, 0)
             root.pack_start(split, True, True, 0)
             overlay.add(root)
-            overlay.add_overlay(make_fab("＋", "New Folder", self.new_folder_dialog))
+            overlay.add_overlay(make_fab("+", "New Folder", self.new_folder_dialog))
 
             self.add(overlay)
             self.load_dir(self.current_dir)

@@ -20,6 +20,7 @@ from material1_ui import (
     get_scheme,
     make_appbar,
     make_fab,
+    set_app_identity,
     set_window_icon,
 )
 
@@ -27,6 +28,8 @@ HAS_VTE = False
 try:
     import gi
 
+    gi.require_version("Gdk", "3.0")
+    gi.require_version("Gtk", "3.0")
     gi.require_version("Vte", "2.91")
     from gi.repository import Vte
 
@@ -69,10 +72,7 @@ def classify_terminal_shortcut(key_name: str, has_ctrl: bool, has_shift: bool) -
 
 
 def main() -> None:
-    import gi
-
-    gi.require_version("Gdk", "3.0")
-    gi.require_version("Gtk", "3.0")
+    set_app_identity("material1-konsole")
     from gi.repository import Gdk, GLib, Gtk
 
     class MaterialTerminal(Gtk.Window):
@@ -114,7 +114,7 @@ def main() -> None:
             self.notebook.connect("switch-page", self._on_switch_page)
             root.pack_start(self.notebook, True, True, 0)
             overlay.add(root)
-            overlay.add_overlay(make_fab("＋", "New Terminal Tab", self.add_tab))
+            overlay.add_overlay(make_fab("+", "New Terminal Tab", self.add_tab))
 
             self.add(overlay)
             self.add_tab()

@@ -49,7 +49,7 @@ optional extras (including kdeconnectd for MDE Connect).
 
 Options:
   --with-optional       Install required + all optional packages (default)
-  --without-optional    Install required packages only (--minimal alias)
+  --without-optional    Install required packages only, including vim and VTE (--minimal alias)
   --with-kdeconnect     Include kdeconnect/kdeconnectd even with --minimal
   --no-kdeconnect       Skip kdeconnect/kdeconnectd
   --detect-only         Print detected distro family and exit
@@ -162,6 +162,63 @@ mkdir -p "$RUNTIME_DIR"
 chmod 700 "$RUNTIME_DIR"
 
 # --- Per-Distro Package Installers ---
+# Each install_<family> sets these, then calls install_req_and_opt:
+#   INSTALL_CMD        command that installs the packages appended to it
+#   req / opt          package lists (vim and VTE always belong in req: MDEvim
+#                      and MDE Terminal cannot run without them)
+#   pkg_installed      true if a package is already present
+#   pkg_available      true if the repos carry a package (only used for opt)
+INSTALL_CMD=()
+pkg_installed() { return 1; }
+pkg_available() { return 0; }
+
+# Try everything in one transaction. Most package managers abort the whole
+# transaction over one bad name, so on failure retry packages one at a time.
+install_pkgs() {
+  local label="$1" kind="$2" pkg
+  shift 2
+  if [ "$#" -eq 0 ]; then
+    log_info "$label: no $kind packages left to install."
+    return 0
+  fi
+
+  log_info "$label: installing $kind packages: $*"
+  if "${INSTALL_CMD[@]}" "$@"; then
+    return 0
+  fi
+
+  if [ "$#" -gt 1 ]; then
+    log_warn "$label: installing the $kind packages together failed; retrying one at a time..."
+    for pkg in "$@"; do
+      "${INSTALL_CMD[@]}" "$pkg" || log_warn "$label: $kind package '$pkg' could not be installed."
+    done
+  else
+    log_warn "$label: $kind package '$1' could not be installed."
+  fi
+  return 0
+}
+
+install_req_and_opt() {
+  local label="$1" pkg
+  local todo=()
+  for pkg in "${req[@]}"; do
+    pkg_installed "$pkg" || todo+=("$pkg")
+  done
+  install_pkgs "$label" required ${todo[@]+"${todo[@]}"}
+
+  todo=()
+  for pkg in "${opt[@]}"; do
+    should_install_opt_pkg "$pkg" || continue
+    pkg_installed "$pkg" && continue
+    if pkg_available "$pkg"; then
+      todo+=("$pkg")
+    else
+      log_info "$label: optional package '$pkg' is not in your enabled repos; skipping."
+    fi
+  done
+  install_pkgs "$label" optional ${todo[@]+"${todo[@]}"}
+}
+
 install_fedora() {
   if ! command -v dnf >/dev/null 2>&1; then
     log_warn "Detected Fedora family, but dnf was not found. Skipping package install."
@@ -169,11 +226,11 @@ install_fedora() {
   fi
 
   local req=(
-    labwc waybar swaybg SwayNotificationCenter rofi-wayland swaylock
-    papirus-icon-theme google-roboto-fonts librsvg2 python3-gobject gtk3 vim-enhanced wlrctl grim
+    labwc waybar swaybg SwayNotificationCenter rofi swaylock
+    papirus-icon-theme google-roboto-fonts librsvg2 python3-gobject gtk3 vim-enhanced vte291 wlrctl grim
   )
   local opt=(
-    vte291 brightnessctl slurp wl-clipboard wtype wlr-randr NetworkManager bluez
+    brightnessctl slurp wl-clipboard wtype wlr-randr NetworkManager bluez
     pulseaudio-utils power-profiles-daemon kde-connect polkit-gnome materia-gtk-theme
   )
 
@@ -181,43 +238,16 @@ install_fedora() {
     log_warn "Another dnf process is currently running; wait for it to finish (or stop it) before continuing."
   fi
 
-  local missing_req=()
-  for pkg in "${req[@]}"; do
-    if ! rpm -q "$pkg" >/dev/null 2>&1; then
-      missing_req+=("$pkg")
+  INSTALL_CMD=(sudo dnf install -y)
+  pkg_installed() {
+    # tuned-ppd (Fedora's default) conflicts with power-profiles-daemon; both provide ppd-service.
+    if [ "$1" = "power-profiles-daemon" ] && rpm -q --whatprovides ppd-service >/dev/null 2>&1; then
+      return 0
     fi
-  done
-
-  if [ "${#missing_req[@]}" -gt 0 ]; then
-    log_info "Fedora/DNF: installing missing required packages: ${missing_req[*]}"
-    if ! sudo dnf install -y "${missing_req[@]}"; then
-      log_warn "Standard dnf install failed; retrying with --skip-unavailable..."
-      sudo dnf install -y --skip-unavailable "${missing_req[@]}" || {
-        log_err "Failed to install required Fedora packages: ${missing_req[*]}"
-        exit 1
-      }
-    fi
-  else
-    log_info "Fedora/DNF: all required packages are already installed."
-  fi
-
-  local missing_opt=()
-  for pkg in "${opt[@]}"; do
-    should_install_opt_pkg "$pkg" || continue
-    if ! rpm -q "$pkg" >/dev/null 2>&1; then
-      missing_opt+=("$pkg")
-    fi
-  done
-
-  if [ "${#missing_opt[@]}" -gt 0 ]; then
-    log_info "Fedora/DNF: installing missing optional packages in a single transaction: ${missing_opt[*]}"
-    if ! sudo dnf install -y --skip-unavailable "${missing_opt[@]}"; then
-      log_warn "Retrying optional packages with --skip-broken (DNF 4 compatibility)..."
-      sudo dnf install -y --skip-broken "${missing_opt[@]}" || log_warn "Some optional Fedora packages were skipped or unavailable."
-    fi
-  else
-    log_info "Fedora/DNF: all optional packages are already installed."
-  fi
+    rpm -q --whatprovides "$1" >/dev/null 2>&1
+  }
+  pkg_available() { [ -n "$(dnf -q repoquery "$1" 2>/dev/null)" ]; }
+  install_req_and_opt "Fedora/DNF"
 }
 
 install_debian_family() {
@@ -229,10 +259,10 @@ install_debian_family() {
 
   local req=(
     labwc waybar swaybg sway-notification-center rofi swaylock
-    papirus-icon-theme fonts-roboto librsvg2-common python3-gi gir1.2-gtk-3.0 vim wlrctl grim
+    papirus-icon-theme fonts-roboto librsvg2-common python3-gi gir1.2-gtk-3.0 vim gir1.2-vte-2.91 wlrctl grim
   )
   local opt=(
-    rofi-wayland gir1.2-vte-2.91 brightnessctl slurp wl-clipboard wtype wlr-randr
+    brightnessctl slurp wl-clipboard wtype wlr-randr
     network-manager bluez pulseaudio-utils power-profiles-daemon kdeconnect
     policykit-1-gnome materia-gtk-theme
   )
@@ -240,42 +270,10 @@ install_debian_family() {
   log_info "$label/APT: refreshing package index..."
   sudo apt-get update -qq || log_warn "apt-get update reported warnings; continuing with cached index."
 
-  local to_install=()
-  local missing_unavail=()
-  for pkg in "${req[@]}"; do
-    if ! dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q "install ok installed"; then
-      if apt-cache show "$pkg" >/dev/null 2>&1; then
-        to_install+=("$pkg")
-      else
-        missing_unavail+=("$pkg")
-      fi
-    fi
-  done
-
-  if [ "${#to_install[@]}" -gt 0 ]; then
-    log_info "$label/APT: installing required packages: ${to_install[*]}"
-    sudo apt-get install -y "${to_install[@]}" || {
-      log_err "$label/APT: failed to install required packages: ${to_install[*]}"
-      exit 1
-    }
-  fi
-
-  if [ "${#missing_unavail[@]}" -gt 0 ]; then
-    log_warn "$label/APT: these packages are not in your enabled repos: ${missing_unavail[*]}"
-    if [ "$label" = "Linux Mint" ] || [ "$label" = "Ubuntu" ]; then
-      log_warn "Older Ubuntu 24.04 / Mint 22 bases may lack 'labwc' or use 'rofi-wayland' instead of 'rofi'."
-    fi
-  fi
-
-  for pkg in "${opt[@]}"; do
-    should_install_opt_pkg "$pkg" || continue
-    if ! dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q "install ok installed"; then
-      if apt-cache show "$pkg" >/dev/null 2>&1; then
-        log_info "$label/APT: installing optional package: $pkg"
-        sudo apt-get install -y "$pkg" >/dev/null 2>&1 || log_warn "Optional package '$pkg' failed to install."
-      fi
-    fi
-  done
+  INSTALL_CMD=(sudo apt-get install -y)
+  pkg_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed"; }
+  pkg_available() { apt-cache show "$1" >/dev/null 2>&1; }
+  install_req_and_opt "$label/APT"
 }
 
 install_arch() {
@@ -286,45 +284,16 @@ install_arch() {
 
   local req=(
     labwc waybar swaybg swaync rofi swaylock
-    papirus-icon-theme ttf-roboto librsvg python-gobject gtk3 vim
+    papirus-icon-theme ttf-roboto librsvg python-gobject gtk3 vim vte3
   )
   local opt=(
-    vte3 brightnessctl grim wlr-randr networkmanager bluez
+    brightnessctl grim slurp wl-clipboard wtype wlr-randr networkmanager bluez bluez-utils
     libpulse power-profiles-daemon kdeconnect polkit-gnome
   )
 
-  local to_install=()
-  for pkg in "${req[@]}"; do
-    if ! pacman -Qi "$pkg" >/dev/null 2>&1; then
-      if pacman -Si "$pkg" >/dev/null 2>&1; then
-        to_install+=("$pkg")
-      else
-        log_warn "Arch/pacman: required package '$pkg' not found in synced repos."
-      fi
-    fi
-  done
-
-  if [ "${#to_install[@]}" -gt 0 ]; then
-    log_info "Arch/pacman: installing required packages: ${to_install[*]}"
-    sudo pacman -S --needed --noconfirm "${to_install[@]}" || {
-      log_err "Arch/pacman: failed to install required packages: ${to_install[*]}"
-      exit 1
-    }
-  else
-    log_info "Arch/pacman: all required packages are already installed."
-  fi
-
-  local opt_install=()
-  for pkg in "${opt[@]}"; do
-    should_install_opt_pkg "$pkg" || continue
-    if ! pacman -Qi "$pkg" >/dev/null 2>&1 && pacman -Si "$pkg" >/dev/null 2>&1; then
-      opt_install+=("$pkg")
-    fi
-  done
-  if [ "${#opt_install[@]}" -gt 0 ]; then
-    log_info "Arch/pacman: installing optional packages: ${opt_install[*]}"
-    sudo pacman -S --needed --noconfirm "${opt_install[@]}" >/dev/null 2>&1 || log_warn "Some optional packages failed to install."
-  fi
+  INSTALL_CMD=(sudo pacman -S --needed --noconfirm)
+  pkg_installed() { pacman -Qi "$1" >/dev/null 2>&1; }
+  install_req_and_opt "Arch/pacman"
 
   if ! command -v wlrctl >/dev/null 2>&1; then
     log_info "Arch note: 'wlrctl' is in the AUR (optional, used by Recent Apps). Install with: yay -S wlrctl"
@@ -337,42 +306,22 @@ install_opensuse() {
     return 0
   fi
 
+  # python3-gobject-Gdk and gdk-pixbuf-loader-rsvg (SVG icons) are capabilities
+  # provided by differently named packages, hence rpm --whatprovides below.
   local req=(
-    labwc waybar swaybg SwayNotificationCenter rofi-wayland swaylock
-    papirus-icon-theme google-roboto-fonts librsvg-2-2 python3-gobject-Gdk gtk3-tools vim wlrctl grim
+    labwc waybar swaybg SwayNotificationCenter rofi swaylock
+    papirus-icon-theme google-roboto-fonts gdk-pixbuf-loader-rsvg python3-gobject-Gdk
+    typelib-1_0-Gtk-3_0 vim typelib-1_0-Vte-2_91 wlrctl grim
   )
   local opt=(
-    typelib-1_0-Vte-2_91 brightnessctl slurp wl-clipboard wtype wlr-randr
+    brightnessctl slurp wl-clipboard wtype wlr-randr
     NetworkManager bluez pulseaudio-utils power-profiles-daemon kdeconnect-kde
     polkit-gnome
   )
 
-  local to_install=()
-  for pkg in "${req[@]}"; do
-    if ! rpm -q "$pkg" >/dev/null 2>&1; then
-      to_install+=("$pkg")
-    fi
-  done
-  if [ "${#to_install[@]}" -gt 0 ]; then
-    log_info "openSUSE/zypper: installing required packages: ${to_install[*]}"
-    sudo zypper --non-interactive install "${to_install[@]}" || {
-      log_warn "Some required openSUSE packages failed; check enabled repos."
-    }
-  else
-    log_info "openSUSE/zypper: all required packages are already installed."
-  fi
-
-  local opt_install=()
-  for pkg in "${opt[@]}"; do
-    should_install_opt_pkg "$pkg" || continue
-    if ! rpm -q "$pkg" >/dev/null 2>&1; then
-      opt_install+=("$pkg")
-    fi
-  done
-  if [ "${#opt_install[@]}" -gt 0 ]; then
-    log_info "openSUSE/zypper: installing optional packages: ${opt_install[*]}"
-    sudo zypper --non-interactive install --ignore-unknown "${opt_install[@]}" >/dev/null 2>&1 || log_warn "Some optional openSUSE packages were unavailable or skipped."
-  fi
+  INSTALL_CMD=(sudo zypper --non-interactive install)
+  pkg_installed() { rpm -q --whatprovides "$1" >/dev/null 2>&1; }
+  install_req_and_opt "openSUSE/zypper"
 }
 
 install_alpine() {
@@ -383,21 +332,17 @@ install_alpine() {
 
   local req=(
     labwc waybar swaybg swaync rofi-wayland swaylock
-    papirus-icon-theme font-roboto librsvg py3-gobject3 gtk+3.0 vim grim
+    papirus-icon-theme font-roboto librsvg py3-gobject3 gtk+3.0 vim vte3 grim
   )
   local opt=(
-    vte3 brightnessctl wlrctl slurp wl-clipboard wlr-randr
+    brightnessctl wlrctl slurp wl-clipboard wtype wlr-randr
     networkmanager bluez pulseaudio-utils power-profiles-daemon kdeconnect polkit-gnome
   )
 
-  local to_install=("${req[@]}")
-  for pkg in "${opt[@]}"; do
-    should_install_opt_pkg "$pkg" || continue
-    to_install+=("$pkg")
-  done
-
-  log_info "Alpine/apk: installing MDE packages (${#to_install[@]} selected)..."
-  sudo apk add --no-cache "${to_install[@]}" || log_warn "Some Alpine packages were unavailable; check community/edge repositories."
+  log_info "Alpine/apk: most MDE packages live in the 'community' repository; enable it in /etc/apk/repositories."
+  INSTALL_CMD=(sudo apk add --no-cache)
+  pkg_installed() { apk info -e "$1" >/dev/null 2>&1; }
+  install_req_and_opt "Alpine/apk"
 }
 
 install_solus() {
@@ -408,21 +353,15 @@ install_solus() {
 
   local req=(
     labwc waybar swaybg swaync rofi swaylock
-    papirus-icon-theme font-roboto-ttf librsvg python-gobject libgtk-3 vim grim
+    papirus-icon-theme font-roboto-ttf librsvg python-gobject libgtk-3 vim libvte grim
   )
   local opt=(
-    vte brightnessctl slurp wl-clipboard wlr-randr
-    network-manager bluez pulseaudio kdeconnect polkit-gnome
+    slurp wl-clipboard wtype wlr-randr
+    network-manager bluez pulseaudio-utils kdeconnect polkit-gnome
   )
 
-  local to_install=("${req[@]}")
-  for pkg in "${opt[@]}"; do
-    should_install_opt_pkg "$pkg" || continue
-    to_install+=("$pkg")
-  done
-
-  log_info "Solus/eopkg: installing MDE packages (${#to_install[@]} selected)..."
-  sudo eopkg install -y "${to_install[@]}" || log_warn "Some Solus packages were unavailable or skipped."
+  INSTALL_CMD=(sudo eopkg install -y)
+  install_req_and_opt "Solus/eopkg"
 }
 
 install_gentoo() {
@@ -436,31 +375,35 @@ install_gentoo() {
     gui-apps/waybar
     gui-apps/swaybg
     gui-apps/swaylock
-    gui-apps/rofi-wayland
+    x11-misc/rofi
     x11-themes/papirus-icon-theme
     media-fonts/roboto
     gnome-base/librsvg
     dev-python/pygobject
     x11-libs/gtk+:3
     app-editors/vim
+    x11-libs/vte:2.91
     gui-apps/grim
   )
+  # The first four are only in the GURU overlay.
   local opt=(
+    gui-apps/swaync
     gui-apps/wlr-randr
+    gui-apps/wtype
+    app-misc/brightnessctl
+    gui-apps/slurp
+    gui-apps/wl-clipboard
     net-misc/networkmanager
     net-wireless/bluez
     kde-misc/kdeconnect
   )
 
-  local pkgs=("${req[@]}")
-  for pkg in "${opt[@]}"; do
-    should_install_opt_pkg "$pkg" || continue
-    pkgs+=("$pkg")
-  done
-
-  log_info "Gentoo/Portage: installing MDE dependencies via emerge (--noreplace)..."
-  log_info "Note: gui-apps/swaync and gui-apps/wlrctl may require the GURU overlay."
-  sudo emerge --ask=n --noreplace "${pkgs[@]}" || log_warn "emerge reported errors; check USE flags or GURU overlay."
+  log_info "Gentoo note: gui-apps/swaync (notifications and quick settings) needs the GURU overlay."
+  log_info "Gentoo note: x11-libs/vte must be built with USE=introspection (on by default) for MDEvim and MDE Terminal."
+  INSTALL_CMD=(sudo emerge --ask=n --noreplace)
+  pkg_installed() { return 1; } # --noreplace already skips installed packages
+  pkg_available() { [ -n "$(portageq best_visible / "$1" 2>/dev/null)" ]; }
+  install_req_and_opt "Gentoo/Portage"
 }
 
 install_void() {
@@ -471,40 +414,16 @@ install_void() {
 
   local req=(
     labwc Waybar swaybg SwayNotificationCenter rofi swaylock
-    papirus-icon-theme google-roboto-fonts librsvg python3-gobject gtk+3 vim
+    papirus-icon-theme fonts-roboto-ttf librsvg python3-gobject gtk+3 vim vte3
   )
   local opt=(
-    vte3 brightnessctl grim wlr-randr NetworkManager bluez
+    brightnessctl grim slurp wl-clipboard wtype wlr-randr NetworkManager bluez
     pulseaudio-utils power-profiles-daemon kdeconnect polkit-gnome wlrctl
   )
 
-  local to_install=()
-  for pkg in "${req[@]}"; do
-    if ! xbps-query "$pkg" >/dev/null 2>&1; then
-      if xbps-query -R "$pkg" >/dev/null 2>&1; then
-        to_install+=("$pkg")
-      else
-        log_warn "Void/XBPS: required package '$pkg' not found in repo index."
-      fi
-    fi
-  done
-
-  if [ "${#to_install[@]}" -gt 0 ]; then
-    log_info "Void/XBPS: installing required packages: ${to_install[*]}"
-    sudo xbps-install -Sy "${to_install[@]}" || {
-      log_err "Void/XBPS: failed to install required packages: ${to_install[*]}"
-      exit 1
-    }
-  else
-    log_info "Void/XBPS: all required packages are already installed."
-  fi
-
-  for pkg in "${opt[@]}"; do
-    should_install_opt_pkg "$pkg" || continue
-    if ! xbps-query "$pkg" >/dev/null 2>&1 && xbps-query -R "$pkg" >/dev/null 2>&1; then
-      sudo xbps-install -Sy "$pkg" >/dev/null 2>&1 || log_warn "Optional package '$pkg' failed to install."
-    fi
-  done
+  INSTALL_CMD=(sudo xbps-install -Sy)
+  pkg_installed() { xbps-query "$1" >/dev/null 2>&1; }
+  install_req_and_opt "Void/XBPS"
 }
 
 install_freebsd() {
@@ -516,46 +435,16 @@ install_freebsd() {
   local req=(
     labwc waybar swaybg swaync rofi swaylock
     papirus-icon-theme roboto-fonts-ttf librsvg2
-    devel/py-pygobject gtk3 vim grim seatd
+    devel/py-pygobject gtk3 vim vte3 grim seatd
   )
   local opt=(
-    vte3 slurp wl-clipboard wlr-randr wlrctl
+    slurp wl-clipboard wtype wlr-randr wlrctl
     playerctl kdeconnect-kde
   )
 
-  local to_install=()
-  for pkg in "${req[@]}"; do
-    if ! pkg info -e "$pkg" >/dev/null 2>&1; then
-      to_install+=("$pkg")
-    fi
-  done
-
-  if [ "${#to_install[@]}" -gt 0 ]; then
-    log_info "FreeBSD/pkg: installing required packages: ${to_install[*]}"
-    sudo pkg install -y "${to_install[@]}" || {
-      log_warn "Batch FreeBSD pkg install reported warnings; trying packages individually..."
-      for pkg in "${to_install[@]}"; do
-        sudo pkg install -y "$pkg" >/dev/null 2>&1 || log_warn "FreeBSD/pkg: required package '$pkg' failed or unavailable."
-      done
-    }
-  else
-    log_info "FreeBSD/pkg: all required packages are already installed."
-  fi
-
-  local opt_install=()
-  for pkg in "${opt[@]}"; do
-    should_install_opt_pkg "$pkg" || continue
-    if ! pkg info -e "$pkg" >/dev/null 2>&1; then
-      opt_install+=("$pkg")
-    fi
-  done
-
-  if [ "${#opt_install[@]}" -gt 0 ]; then
-    log_info "FreeBSD/pkg: installing optional packages: ${opt_install[*]}"
-    for pkg in "${opt_install[@]}"; do
-      sudo pkg install -y "$pkg" >/dev/null 2>&1 || log_warn "Optional FreeBSD package '$pkg' failed or unavailable."
-    done
-  fi
+  INSTALL_CMD=(sudo pkg install -y)
+  pkg_installed() { pkg info -e "$1" >/dev/null 2>&1; }
+  install_req_and_opt "FreeBSD/pkg"
 
   log_info "FreeBSD post-install setup reminders:"
   log_info "  1. Enable seatd:        sudo sysrc seatd_enable=YES && sudo service seatd start"
@@ -606,14 +495,14 @@ install_packages() {
     nixos)
       log_warn "NixOS is declarative; skipping imperative package installation."
       log_info "Add to configuration.nix environment.systemPackages:"
-      log_info "  labwc waybar swaybg swaynotificationcenter rofi-wayland swaylock"
-      log_info "  papirus-icon-theme roboto librsvg python3Packages.pygobject3 gtk3 vim"
-      log_info "  vte brightnessctl wlrctl grim slurp wl-clipboard wtype wlr-randr networkmanager bluez pulseaudio kdePackages.kdeconnect-kde"
+      log_info "  labwc waybar swaybg swaynotificationcenter rofi swaylock"
+      log_info "  papirus-icon-theme roboto librsvg python3Packages.pygobject3 gtk3 vim vte"
+      log_info "  Optional: brightnessctl wlrctl grim slurp wl-clipboard wtype wlr-randr networkmanager bluez pulseaudio kdePackages.kdeconnect-kde"
       ;;
     lfs)
       log_warn "Linux From Scratch detected; build dependencies from source before starting labwc:"
-      log_info "  Required: wlroots, labwc, waybar, swaybg, swaync, rofi, swaylock, librsvg, gtk+3, pygobject3, vim"
-      log_info "  Optional: vte, brightnessctl, wlrctl, grim, wlr-randr, NetworkManager, bluez, kdeconnect"
+      log_info "  Required: wlroots, labwc, waybar, swaybg, swaync, rofi, swaylock, librsvg, gtk+3, pygobject3, vim, vte (2.91, GTK3, with introspection)"
+      log_info "  Optional: brightnessctl, wlrctl, grim, wlr-randr, NetworkManager, bluez, kdeconnect"
       ;;
     *)
       log_warn "Unrecognized distribution. Skipping automatic package installation (see README.md)."
@@ -727,6 +616,17 @@ mkdir -p "$HOME/.config/swaylock"
 sed "s|__HOME__|$HOME|g" "$SCRIPT_DIR/config/swaylock/config" > "$HOME/.config/swaylock/config"
 cp "$SCRIPT_DIR/assets/icons/"*.svg "$ICON_DIR/"
 
+# Bundled icon font (status bar glyphs)
+FONT_DIR="$HOME/.local/share/fonts/material1"
+for font in "$SCRIPT_DIR/assets/fonts/"*.ttf; do
+  [ -f "$font" ] || continue
+  mkdir -p "$FONT_DIR"
+  cp "$font" "$FONT_DIR/"
+done
+if [ -d "$FONT_DIR" ] && command -v fc-cache >/dev/null 2>&1; then
+  fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || log_warn "fc-cache failed; bar icons may not show until the font cache is rebuilt."
+fi
+
 # Remove deprecated legacy kdeconnect wrapper files
 rm -f "$APP_DIR/material1-kdeconnect.py" "$DESKTOP_DIR/material1-kdeconnect.desktop"
 
@@ -817,7 +717,22 @@ then
   log_warn "Python GTK3 bindings (pygobject / gtk3) failed to import."
 fi
 
-for opt_cmd in wlrctl grim slurp wl-clipboard wtype wlr-randr nmcli bluetoothctl pactl brightnessctl powerprofilesctl kdeconnectd kdeconnect-cli gdbus dnf rpm pkexec rofi; do
+CORE_MISSING=()
+for cmd in labwc vim; do
+  command -v "$cmd" >/dev/null 2>&1 || CORE_MISSING+=("$cmd")
+done
+if ! python3 - << 'PYEOF' >/dev/null 2>&1
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Vte", "2.91")
+from gi.repository import Vte
+PYEOF
+then
+  log_warn "VTE 2.91 (GTK3) failed to import in Python; MDEvim and MDE Terminal will not work without it."
+  CORE_MISSING+=("VTE 2.91 for Python/GTK3")
+fi
+
+for opt_cmd in wlrctl grim slurp wl-copy wtype wlr-randr nmcli bluetoothctl pactl brightnessctl powerprofilesctl kdeconnectd kdeconnect-cli gdbus dnf rpm pkexec rofi; do
   if command -v "$opt_cmd" >/dev/null 2>&1; then
     log_info "  [OK] $opt_cmd"
   else
@@ -841,6 +756,15 @@ if [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; then
   log_info "Started App Drawer and Recent Apps daemons."
 else
   log_info "No active graphical session detected; daemons will start automatically when labwc launches."
+fi
+
+if [ "${#CORE_MISSING[@]}" -gt 0 ]; then
+  log_err "MDE files were installed, but these required components are still missing:"
+  for item in "${CORE_MISSING[@]}"; do
+    log_err "  - $item"
+  done
+  log_err "Install them with your package manager (see any warnings above), then re-run ./install.sh."
+  exit 1
 fi
 
 log_info "MDE 1.0 installation complete."
