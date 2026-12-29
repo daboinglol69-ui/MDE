@@ -116,7 +116,7 @@ rm -rf "$APP_DIR" "$ICON_DIR" "$FONT_DIR" "$THEME_DIR" "$RUNTIME_DIR"
 if command -v fc-cache >/dev/null 2>&1; then
   fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
 fi
-rm -f "$WALLPAPER_FILE" "$HOME/.local/share/wallpapers/material1-lock.png" "$SCHEME_FILE" "$HOME/.config/material1-postinstall.json" "$HOME/.config/material1-settings.json" "$HOME/.config/material1-autostart-disabled" "$HOME/.local/bin/mdegears" "$HOME/.local/bin/mdefetch" "$HOME/.config/xdg-desktop-portal/mde-portals.conf" "$HOME/.config/xdg-desktop-portal-wlr/MDE"
+rm -f "$WALLPAPER_FILE" "$HOME/.local/share/wallpapers/material1-lock.png" "$SCHEME_FILE" "$HOME/.config/material1-postinstall.json" "$HOME/.config/material1-settings.json" "$HOME/.config/material1-autostart-disabled" "$HOME/.local/bin/mdegears" "$HOME/.local/bin/mdefetch" "$HOME/.config/xdg-desktop-portal/mde-portals.conf" "$HOME/.config/xdg-desktop-portal-wlr/MDE" "$HOME/.config/systemd/user/mde-session.target"
 if [ -d "$HOME/.config/autostart" ]; then
   for _ov in "$HOME/.config/autostart/"*.desktop; do
     [ -f "$_ov" ] && grep -qx "X-MDE-Override=true" "$_ov" 2>/dev/null && rm -f "$_ov"

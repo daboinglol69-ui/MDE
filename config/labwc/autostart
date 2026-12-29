@@ -20,8 +20,11 @@ if command -v dbus-update-activation-environment >/dev/null 2>&1; then
     dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP >/dev/null 2>&1
 fi
 if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
+  # xdg-desktop-portal only starts while graphical-session.target is active,
+  # and labwc does not activate it. mde-session.target does.
+  systemctl --user start mde-session.target >/dev/null 2>&1
   # Restart any portal left over from an earlier session.
-  (systemctl --user try-restart xdg-desktop-portal-wlr.service xdg-desktop-portal.service >/dev/null 2>&1 &)
+  (systemctl --user restart xdg-desktop-portal-wlr.service xdg-desktop-portal.service >/dev/null 2>&1 &)
 else
   # Without systemd user services, PipeWire has to be started here.
   for svc in pipewire wireplumber; do

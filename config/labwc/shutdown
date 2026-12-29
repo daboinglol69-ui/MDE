@@ -1,0 +1,3 @@
+#!/bin/sh
+# Run by labwc on exit.
+systemctl --user stop mde-session.target >/dev/null 2>&1 || true

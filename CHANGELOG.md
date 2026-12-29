@@ -1,6 +1,7 @@
 # Changelog
 
 ### Screen Sharing
+- Added `mde-session.target`, so systemd treats MDE as a graphical session and the screen sharing portal can start.
 - Added a Material Design 1 **Share your screen** dialog (`apps/material1-screenshare.py`), shown by `xdg-desktop-portal-wlr` when an app asks to share.
 - `install.sh` installs the portal and PipeWire packages (unless `--minimal`) and configures them for MDE.
 

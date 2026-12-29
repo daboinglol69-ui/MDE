@@ -631,6 +631,12 @@ cp "$SCRIPT_DIR/config/swaync/"* "$HOME/.config/swaync/"
 mkdir -p "$HOME/.config/xdg-desktop-portal" "$HOME/.config/xdg-desktop-portal-wlr"
 cp "$SCRIPT_DIR/config/xdg-desktop-portal/mde-portals.conf" "$HOME/.config/xdg-desktop-portal/"
 sed "s|__HOME__|$HOME|g" "$SCRIPT_DIR/config/xdg-desktop-portal-wlr/MDE" > "$HOME/.config/xdg-desktop-portal-wlr/MDE"
+mkdir -p "$HOME/.config/systemd/user"
+cp "$SCRIPT_DIR/config/systemd/mde-session.target" "$HOME/.config/systemd/user/"
+chmod 755 "$HOME/.config/labwc/shutdown"
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl --user daemon-reload >/dev/null 2>&1 || true
+fi
 cp "$SCRIPT_DIR/themes/Material1/openbox-3/themerc" "$HOME/.local/share/themes/Material1/openbox-3/themerc"
 cp "$SCRIPT_DIR/assets/material1-wallpaper.svg" "$HOME/.local/share/wallpapers/material1-wallpaper.svg"
 cp "$SCRIPT_DIR/assets/material1-lock.png" "$HOME/.local/share/wallpapers/material1-lock.png"
