@@ -230,6 +230,8 @@ install_fedora() {
     papirus-icon-theme google-roboto-fonts librsvg2 python3-gobject gtk3 vim-enhanced vte291 wlrctl grim
   )
   local opt=(
+    # Screen sharing
+    xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk pipewire wireplumber
     brightnessctl slurp wl-clipboard wtype wlr-randr NetworkManager bluez
     pulseaudio-utils power-profiles-daemon kde-connect polkit-gnome materia-gtk-theme
   )
@@ -262,6 +264,8 @@ install_debian_family() {
     papirus-icon-theme fonts-roboto librsvg2-common python3-gi gir1.2-gtk-3.0 vim gir1.2-vte-2.91 wlrctl grim
   )
   local opt=(
+    # Screen sharing
+    xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk pipewire wireplumber
     brightnessctl slurp wl-clipboard wtype wlr-randr
     network-manager bluez pulseaudio-utils power-profiles-daemon kdeconnect
     policykit-1-gnome materia-gtk-theme
@@ -287,6 +291,8 @@ install_arch() {
     papirus-icon-theme ttf-roboto librsvg python-gobject gtk3 vim vte3
   )
   local opt=(
+    # Screen sharing
+    xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk pipewire wireplumber
     brightnessctl grim slurp wl-clipboard wtype wlr-randr networkmanager bluez bluez-utils
     libpulse power-profiles-daemon kdeconnect polkit-gnome
   )
@@ -314,6 +320,8 @@ install_opensuse() {
     typelib-1_0-Gtk-3_0 vim typelib-1_0-Vte-2_91 wlrctl grim
   )
   local opt=(
+    # Screen sharing
+    xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk pipewire wireplumber
     brightnessctl slurp wl-clipboard wtype wlr-randr
     NetworkManager bluez pulseaudio-utils power-profiles-daemon kdeconnect-kde
     polkit-gnome
@@ -335,6 +343,8 @@ install_alpine() {
     papirus-icon-theme font-roboto librsvg py3-gobject3 gtk+3.0 vim vte3 grim
   )
   local opt=(
+    # Screen sharing
+    xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk pipewire wireplumber
     brightnessctl wlrctl slurp wl-clipboard wtype wlr-randr
     networkmanager bluez pulseaudio-utils power-profiles-daemon kdeconnect polkit-gnome
   )
@@ -356,6 +366,8 @@ install_solus() {
     papirus-icon-theme font-roboto-ttf librsvg python-gobject libgtk-3 vim libvte grim
   )
   local opt=(
+    # Screen sharing
+    xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk pipewire wireplumber
     slurp wl-clipboard wtype wlr-randr
     network-manager bluez pulseaudio-utils kdeconnect polkit-gnome
   )
@@ -396,6 +408,8 @@ install_gentoo() {
     net-misc/networkmanager
     net-wireless/bluez
     kde-misc/kdeconnect
+    # Screen sharing
+    sys-apps/xdg-desktop-portal gui-libs/xdg-desktop-portal-wlr sys-apps/xdg-desktop-portal-gtk media-video/pipewire media-video/wireplumber
   )
 
   log_info "Gentoo note: gui-apps/swaync (notifications and quick settings) needs the GURU overlay."
@@ -417,6 +431,8 @@ install_void() {
     papirus-icon-theme fonts-roboto-ttf librsvg python3-gobject gtk+3 vim vte3
   )
   local opt=(
+    # Screen sharing
+    xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk pipewire wireplumber
     brightnessctl grim slurp wl-clipboard wtype wlr-randr NetworkManager bluez
     pulseaudio-utils power-profiles-daemon kdeconnect polkit-gnome wlrctl
   )
@@ -438,6 +454,8 @@ install_freebsd() {
     devel/py-pygobject gtk3 vim vte3 grim seatd
   )
   local opt=(
+    # Screen sharing
+    xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk pipewire wireplumber
     slurp wl-clipboard wtype wlr-randr wlrctl
     playerctl kdeconnect-kde
   )
@@ -609,6 +627,16 @@ cp "$SCRIPT_DIR/config/labwc/"* "$HOME/.config/labwc/"
 cp "$SCRIPT_DIR/config/waybar/"* "$HOME/.config/waybar/"
 cp "$SCRIPT_DIR/config/rofi/"* "$HOME/.config/rofi/"
 cp "$SCRIPT_DIR/config/swaync/"* "$HOME/.config/swaync/"
+# Screen sharing: send portal requests to wlroots and use the MDE source picker
+mkdir -p "$HOME/.config/xdg-desktop-portal" "$HOME/.config/xdg-desktop-portal-wlr"
+cp "$SCRIPT_DIR/config/xdg-desktop-portal/mde-portals.conf" "$HOME/.config/xdg-desktop-portal/"
+sed "s|__HOME__|$HOME|g" "$SCRIPT_DIR/config/xdg-desktop-portal-wlr/MDE" > "$HOME/.config/xdg-desktop-portal-wlr/MDE"
+mkdir -p "$HOME/.config/systemd/user"
+cp "$SCRIPT_DIR/config/systemd/mde-session.target" "$HOME/.config/systemd/user/"
+chmod 755 "$HOME/.config/labwc/shutdown"
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl --user daemon-reload >/dev/null 2>&1 || true
+fi
 cp "$SCRIPT_DIR/themes/Material1/openbox-3/themerc" "$HOME/.local/share/themes/Material1/openbox-3/themerc"
 cp "$SCRIPT_DIR/assets/material1-wallpaper.svg" "$HOME/.local/share/wallpapers/material1-wallpaper.svg"
 cp "$SCRIPT_DIR/assets/material1-lock.png" "$HOME/.local/share/wallpapers/material1-lock.png"
