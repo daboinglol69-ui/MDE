@@ -14,7 +14,10 @@ mde_enabled() {
 }
 
 # Screen sharing: portals need the session's display and desktop name.
-export XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-MDE:labwc:wlroots}"
+# Some login managers pass the session file's list through with ";", which
+# portals read as one unknown desktop. The separator has to be ":".
+XDG_CURRENT_DESKTOP="$(printf '%s' "${XDG_CURRENT_DESKTOP:-MDE:labwc:wlroots}" | tr ';' ':')"
+export XDG_CURRENT_DESKTOP
 if command -v dbus-update-activation-environment >/dev/null 2>&1; then
   dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP >/dev/null 2>&1 || \
     dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP >/dev/null 2>&1
