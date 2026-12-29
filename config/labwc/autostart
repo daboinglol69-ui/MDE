@@ -13,6 +13,24 @@ mde_enabled() {
   return 0
 }
 
+# Screen sharing: portals need the session's display and desktop name.
+export XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-MDE:labwc:wlroots}"
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+  dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP >/dev/null 2>&1 || \
+    dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP >/dev/null 2>&1
+fi
+if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
+  # Restart any portal left over from an earlier session.
+  (systemctl --user try-restart xdg-desktop-portal-wlr.service xdg-desktop-portal.service >/dev/null 2>&1 &)
+else
+  # Without systemd user services, PipeWire has to be started here.
+  for svc in pipewire wireplumber; do
+    if command -v "$svc" >/dev/null 2>&1 && ! pgrep -x "$svc" >/dev/null 2>&1; then
+      "$svc" >/dev/null 2>&1 &
+    fi
+  done
+fi
+
 if [ -f "$WALLPAPER" ] && command -v swaybg >/dev/null 2>&1 && ! pgrep -x swaybg >/dev/null 2>&1; then
   swaybg -i "$WALLPAPER" -m fill >/dev/null 2>&1 &
 fi
